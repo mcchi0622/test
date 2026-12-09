@@ -68,6 +68,46 @@ Please change the parent <Route path="${e}"> to <Route path="${e===`/`?`*`:`${e}
   </head>
   <body>
     <div id="root"></div>
+
+<script>
+(function(){
+  var K=['base','key','model'];
+  function get(k){return localStorage.getItem('ai_'+k)||''}
+  var css=document.createElement('style');
+  css.textContent='#aiCfgBtn{position:fixed;right:12px;bottom:96px;z-index:9999;width:40px;height:40px;border-radius:20px;border:0;background:#1677ff;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:none}'+
+  '#aiCfg{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;font-family:"Noto Sans HK",sans-serif}'+
+  '#aiCfg .box{background:#fff;border-radius:16px;padding:20px;width:min(340px,90vw);box-sizing:border-box}'+
+  '#aiCfg h3{margin:0 0 12px;font-size:17px}#aiCfg label{display:block;font-size:13px;color:#595959;margin:10px 0 4px}'+
+  '#aiCfg input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #d9d9d9;border-radius:8px;font-size:14px}'+
+  '#aiCfg .row{display:flex;gap:8px;margin-top:16px}#aiCfg button{flex:1;padding:10px;border-radius:20px;border:0;font-size:14px;cursor:pointer}'+
+  '#aiCfg .pri{background:#1677ff;color:#fff}#aiCfg .sec{background:#eef4ff;color:#0b57c9}#aiCfgMsg{font-size:13px;margin-top:10px;min-height:18px;word-break:break-all}';
+  document.head.appendChild(css);
+  var btn=document.createElement('button');btn.id='aiCfgBtn';btn.title='AI 設定';btn.textContent='⚙';
+  var ov=document.createElement('div');ov.id='aiCfg';
+  ov.innerHTML='<div class="box"><h3>AI 設定（示範用）</h3>'+
+   '<label>API 網址（OpenAI 兼容）</label><input id="aiB" placeholder="https://openrouter.ai/api/v1">'+
+   '<label>API Key</label><input id="aiK" type="password" placeholder="sk-...">'+
+   '<label>模型名</label><input id="aiM" placeholder="例如 xxx:free">'+
+   '<div id="aiCfgMsg"></div>'+
+   '<div class="row"><button class="sec" id="aiT">測試連線</button><button class="sec" id="aiC">清除</button></div>'+
+   '<div class="row"><button class="sec" id="aiX">取消</button><button class="pri" id="aiS">儲存並重新載入</button></div></div>';
+  document.body.appendChild(btn);document.body.appendChild(ov);
+  var $=function(id){return document.getElementById(id)},msg=$('aiCfgMsg');
+  function open(){$('aiB').value=get('base');$('aiK').value=get('key');$('aiM').value=get('model');msg.textContent=get('base')?'而家用緊自訂 AI':'而家用緊預設 AI（失敗會用示範回覆）';msg.style.color='#595959';ov.style.display='flex'}
+  btn.onclick=open;$('aiX').onclick=function(){ov.style.display='none'};
+  $('aiS').onclick=function(){localStorage.setItem('ai_base',$('aiB').value.trim());localStorage.setItem('ai_key',$('aiK').value.trim());localStorage.setItem('ai_model',$('aiM').value.trim());location.reload()};
+  $('aiC').onclick=function(){K.forEach(function(k){localStorage.removeItem('ai_'+k)});location.reload()};
+  $('aiT').onclick=function(){
+    var b=$('aiB').value.trim().replace(/\/+$/,''),k=$('aiK').value.trim()||'x',m=$('aiM').value.trim();
+    if(!b||!m){msg.style.color='#d4380d';msg.textContent='請填 API 網址同模型名';return}
+    msg.style.color='#595959';msg.textContent='測試緊…';
+    fetch(b+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:m,messages:[{role:'user',content:'用廣東話講一句「你好」'}],max_tokens:50})})
+    .then(function(r){return r.text().then(function(t){return{ok:r.ok,s:r.status,t:t}})})
+    .then(function(x){if(!x.ok)throw new Error('HTTP '+x.s+' '+x.t.slice(0,160));var j=JSON.parse(x.t),c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;msg.style.color='#389e0d';msg.textContent='✓ 成功：'+String(c||'').slice(0,80)})
+    .catch(function(e){msg.style.color='#d4380d';msg.textContent='✗ 失敗：'+e.message})};
+  function sync(){btn.style.display=/^#\/(chat|ai)(\/|\?|$)/.test(location.hash)?'block':'none'}
+  addEventListener('hashchange',sync);sync();
+})();
+</script>
   </body>
 </html>
-<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="d8c724d8-b9e8-4175-b0a3-16ececcbfc23" data-app-host="app.netlify.com" data-account-tier="free"></script>
