@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "PingFang HK", "Noto Sans HK", sans-serif;
+  --font-num: "DIN Alternate", "SF Pro Display", "PingFang HK", "Noto Sans HK", sans-serif;
+}
+
+/* ===== 自訂樣式（動畫、地圖標記等） ===== */
+html,body,#root{height:100%;margin:0}
+body{font-family:var(--font-sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:#e9ebef}
+.no-scrollbar{scrollbar-width:none}
+.no-scrollbar::-webkit-scrollbar{display:none}
+:focus-visible{outline-offset:2px;border-radius:8px;outline:2px solid #1677ff}
+@keyframes dot{0%,80%,to{opacity:.25;transform:translateY(0)}
+40%{opacity:1;transform:translateY(-3px)}
+}
+@keyframes ripple{0%{opacity:.45;transform:scale(1)}
+to{opacity:0;transform:scale(2.4)}
+}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:none}
+}
+@keyframes pulse-ring{0%{box-shadow:0 0 #1677ff73}
+to{box-shadow:0 0 0 18px #1677ff00}
+}
+@keyframes sheetUp{0%{transform:translateY(100%)}
+to{transform:none}
+}
+@keyframes fadeIn{0%{opacity:0}
+to{opacity:1}
+}
+@keyframes scanLine{0%{top:8%}
+50%{top:88%}
+to{top:8%}
+}
+.anim-sheet{animation:.28s cubic-bezier(.2,.8,.2,1) both sheetUp}
+.anim-fade{animation:.2s ease-out both fadeIn}
+.anim-scan{animation:2.4s ease-in-out infinite scanLine}
+.anim-dot{animation:1.2s ease-in-out infinite dot}
+.anim-ripple{animation:1.6s ease-out infinite ripple}
+.anim-in{animation:.28s ease-out both fadeUp}
+.reveal{grid-template-rows:0fr;transition:grid-template-rows .3s;display:grid}
+.reveal[data-open=true]{grid-template-rows:1fr}
+.reveal>*{min-height:0;transition:visibility 0s .3s;overflow:hidden}
+.reveal:not([data-open=true])>*{visibility:hidden}
+.reveal[data-open=true]>*{transition-delay:0s}
+@media (prefers-reduced-motion:reduce){*,:before,:after{scroll-behavior:auto!important;transition-duration:.001ms!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
+}
+.osm-map{font-family:var(--font-sans)}
+.osm-map .leaflet-bottom{bottom:var(--drawer)}
+.osm-map .leaflet-control-attribution{background:#ffffffbf;font-size:10px}
+.osm-pin{cursor:pointer;flex-direction:column;align-items:center;gap:2px;display:flex;position:absolute;transform:translate(-50%,-100%)}
+.osm-pin span{color:#202124;white-space:nowrap;background:#ffffffeb;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:500;line-height:17px;box-shadow:0 1px 3px #0000001f}
+.osm-pin.on span{font-weight:700}
+.osm-pin img{display:block}
+.osm-tag{white-space:nowrap;color:#083b8a;background:#fff;border-radius:10px;align-items:center;gap:4px;padding:3px 8px;font-size:12px;font-weight:500;line-height:16px;display:flex;position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 4px #00000026}
+.osm-tag img{width:14px;height:14px}
+.osm-tag.home{color:#0b57c9}
+.osm-tag.station{color:#3c4043;background:#ffffffd9;padding:1px 6px;font-size:11px}
+[data-screen]{overflow:clip}
+@media (display-mode:standalone){[data-fake-status]{visibility:hidden}
+}
